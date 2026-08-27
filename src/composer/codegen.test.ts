@@ -98,6 +98,21 @@ export function QuickActionsScreen() {
     expect(jsx).toContain("import { SAMPLE_SESSION } from '../components/data';");
   });
 
+  it('groups fixtures from multiple module sources correctly', () => {
+    const data: Data = {
+      content: [
+        {
+          type: 'PricingTable',
+          props: { id: 'pt', showMember: true, idleFeePerMin: 0, notes: true },
+        },
+      ],
+      root: { props: {} },
+    };
+    const jsx = puckDataToJsxVolt(data, 'Pricing');
+    expect(jsx).toContain("import { SAMPLE_PRICE_BANDS } from '../components/data';");
+    expect(jsx).toContain("import { SAMPLE_TARIFF_NOTES } from '../components/tariffs';");
+  });
+
   it('throws on unknown component types', () => {
     const data: Data = {
       content: [{ type: 'Mystery', props: { id: 'x' } }],

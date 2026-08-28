@@ -52,6 +52,7 @@ function loadPersisted(
   return { brand: defaultPreset, appearance: 'light' };
 }
 
+
 export function ThemeProvider({
   globalTokens = GLOBAL_TOKENS,
   buildSemantic = buildSemanticTokens,
@@ -86,7 +87,7 @@ export function ThemeProvider({
 
   const semantic = useMemo(() => buildSemantic(brand), [buildSemantic, brand]);
   const layers = useMemo(
-    () => [semantic, globalTokens, ...extraLayers],
+    () => [globalTokens, semantic, ...extraLayers],
     [globalTokens, semantic, extraLayers],
   );
   const emitted = useMemo(
@@ -98,10 +99,23 @@ export function ThemeProvider({
   // dialogs render into document.body — inherits the theme too.
   useEffect(() => {
     const el = document.documentElement;
+    const activeAppearanceVars = appearance === 'light' ? emitted.light : emitted.dark;
+
     applyVars(el, emitted.base);
-    applyVars(el, appearance === 'light' ? emitted.light : emitted.dark);
+    applyVars(el, activeAppearanceVars);
     el.classList.remove('light', 'dark');
     el.classList.add(appearance);
+
+    return () => {
+      // Surgically undo exactly the CSS variables this effect run added,
+      // without wiping other potential inline styles on documentElement.
+      for (const key of Object.keys(emitted.base)) {
+        el.style.removeProperty(key);
+      }
+      for (const key of Object.keys(activeAppearanceVars)) {
+        el.style.removeProperty(key);
+      }
+    };
   }, [emitted, appearance]);
 
   useEffect(() => {
